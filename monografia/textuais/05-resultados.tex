@@ -205,7 +205,8 @@ se produz.
 \section{Latência}
 \label{sec:latencia}
 
-A \autoref{tab:latencia} mostra a latência mediana do modelo por condição.
+A \autoref{tab:latencia} mostra a latência mediana da requisição por
+condição.
 A condição semântica é a mais lenta nos dois modelos: cerca de 5,6 vezes a
 mediana da condição técnica no \arq{gpt-oss-120b} e cerca de 5,1 vezes no
 \arq{qwen3.8-27b}. Todas as diferenças pareadas são significativas após o
@@ -215,7 +216,7 @@ de 0,048), sem relevância prática.
 
 \begin{table}[htb]
   \centering
-  \caption{Latência do modelo por condição, em segundos}
+  \caption{Latência da requisição por condição, em segundos}
   \label{tab:latencia}
   \begin{tabular}{lcccc}
     \toprule
@@ -332,9 +333,11 @@ modelo escolha a coluna e o grão corretos, e a camada semântica não
 acrescenta nada. A exceção é a Q017 no \arq{qwen3.8-27b}, discutida
 adiante.
 
-O segundo é que as classes B e C só são resolvidas pela camada semântica. Das
-nove perguntas dessas classes com erro no \arq{gpt-oss-120b} (oito
-perguntas distintas), o catálogo acerta uma e a condição semântica, seis.
+O segundo é que as classes B e C são resolvidas sobretudo pela camada
+semântica, embora não exclusivamente. Das nove perguntas dessas classes
+com erro no \arq{gpt-oss-120b} (oito perguntas distintas), o catálogo
+acerta uma, da classe B (\autoref{tab:classes}), e a condição semântica,
+seis.
 No \arq{qwen3.8-27b}, o catálogo não acerta nenhuma e a condição semântica
 acerta sete das oito perguntas distintas. Essas duas classes respondem pela
 maior parte do ganho entre catálogo e semântica. A regra referencial e a
@@ -519,6 +522,9 @@ da condição semântica, com $p = 0{,}004$. Na réplica com o
 da condição semântica.
 
 O mesmo modelo, a mesma base e as mesmas perguntas produziram, portanto,
-desde uma diferença negativa até uma diferença significativa, conforme a
-qualidade do contexto semântico e a consistência das consultas de
-referência.
+desde uma diferença negativa até uma diferença significativa. Entre uma
+iteração e outra mudaram, ao mesmo tempo, o contexto semântico, o
+avaliador (D-005) e as consultas de referência (D-006), além da variação
+natural entre execuções. Por isso, a evolução não pode ser atribuída
+apenas à qualidade do contexto semântico: ela reflete o conjunto dessas
+mudanças, e o desenho não permite separar a contribuição de cada uma.

@@ -41,9 +41,13 @@ em três níveis progressivamente aditivos:
 \end{alineas}
 
 Cada nível contém integralmente o anterior. Assim, a diferença entre
-técnica e catálogo isola o efeito das descrições de coluna, e a diferença
-entre catálogo e semântica isola o efeito das regras da camada semântica
-(\autoref{fig:delineamento}).
+técnica e catálogo estima o efeito de acrescentar as descrições de
+coluna, e a diferença entre catálogo e semântica, o efeito de acrescentar
+as regras da camada semântica (\autoref{fig:delineamento}). Essas
+diferenças não isolam completamente o conteúdo semântico: cada nível
+também aumenta a quantidade de texto enviada ao modelo
+(\autoref{tab:tamanho-contexto}), e o desenho não separa o efeito do tipo
+de informação do efeito do volume de informação.
 
 \begin{figure}[htb]
   \centering
@@ -72,8 +76,9 @@ As variáveis dependentes são:
   \item \textbf{correção}, variável binária que indica se a consulta gerada
         executa e devolve o mesmo resultado da consulta de referência
         (\autoref{sec:avaliacao});
-  \item \textbf{latência do modelo}, o tempo de parede da chamada ao
-        provedor, em milissegundos (\autoref{sec:analise}).
+  \item \textbf{latência da requisição}, o tempo de parede da chamada ao
+        provedor, em milissegundos, incluídas as esperas impostas por ele
+        (\autoref{sec:analise}).
 \end{alineas}
 
 Permanecem constantes entre as condições: o agente, o modelo, as perguntas,
@@ -287,8 +292,8 @@ modelo em nenhuma condição.
 \section{Agente de tradução para SQL}
 \label{sec:agente}
 
-O agente foi mantido deliberadamente simples para que o contexto fosse a
-única fonte de variação. Ele faz uma única chamada ao modelo por tentativa,
+O agente foi mantido deliberadamente simples para que o contexto fosse o
+único fator alterado entre as condições. Ele faz uma única chamada ao modelo por tentativa,
 sem exemplos (\textit{few-shot}), sem ferramentas, sem recuperação de
 documentos e sem encadeamento de chamadas. O \textit{prompt} é composto por
 uma mensagem de sistema fixa e uma mensagem de usuário com o contexto da
@@ -403,9 +408,12 @@ chamadas \cite{atil2025nondeterminism}. Essa limitação é discutida na
 \autoref{sec:validade}.
 
 O uso de modelos abertos servidos gratuitamente é uma escolha de projeto:
-o experimento inteiro roda sem custo financeiro e sem dependência de
-plataformas proprietárias de dados ou de modelos, o que permite que
-qualquer pesquisador o reproduza ou o estenda com outros modelos.
+o experimento inteiro roda sem custos de licenciamento e de acesso ao
+serviço de inferência e sem dependência de plataforma proprietária de
+dados. O serviço de inferência usado é de terceiros, mas os modelos são
+de pesos abertos e podem ser executados por outro provedor ou em
+infraestrutura própria, o que permite que qualquer pesquisador reproduza
+o experimento ou o estenda com outros modelos.
 
 % -----------------------------------------------------------------------------
 \section{Banco de perguntas}
@@ -443,7 +451,11 @@ $10^{-6}$ e a ordem das linhas não é considerada.
 
 As perguntas e as consultas de referência foram elaboradas pelo autor, a
 partir das regras de negócio registradas em \arq{business_rules.yaml}.
-As perguntas e as consultas de referência são geradas por
+Como o mesmo autor também escreveu os contextos, há um possível viés: o
+vocabulário das perguntas e o das regras semânticas podem ter ficado mais
+próximos do que ficariam se as perguntas tivessem sido escritas por
+terceiros, o que tenderia a favorecer a condição semântica. Esse risco é
+discutido na \autoref{sec:validade}. As perguntas e as consultas de referência são geradas por
 \arq{scripts/question_bank.py} e congeladas por \textit{hash} antes de cada
 coleta (\autoref{sec:controles}). A única alteração posterior à primeira
 coleta final é a padronização descrita a seguir. A lista completa está no
@@ -487,8 +499,13 @@ Os seguintes controles foram aplicados em todas as execuções:
 \end{alineas}
 
 A coleta final usa uma repetição por pergunta e condição (decisão D-002).
-Com temperatura zero, repetições adicionais tenderiam a reproduzir as mesmas
-respostas, e o poder estatístico vem das 40 perguntas pareadas.
+A temperatura zero reduz a variação entre execuções, mas não garante
+respostas idênticas (\autoref{sec:modelos}). Com uma única execução, não é
+possível estimar quanto a resposta a uma mesma pergunta varia de uma
+execução para outra; a análise trata cada resposta como uma observação, e
+a comparação entre condições se apoia nas 40 perguntas pareadas. A
+variabilidade entre execuções fica como limitação
+(\autoref{sec:validade}).
 
 % -----------------------------------------------------------------------------
 \section{Critério de correção}
@@ -512,11 +529,10 @@ equivalentes, como o inteiro 2016 e o decimal 2016, e produzia falsos
 negativos nas duas condições. A normalização não altera a exigência sobre
 os valores.
 
-O critério é conservador. Uma consulta semanticamente correta que devolve
+O critério é estrito: uma consulta que devolve os valores pedidos e
 colunas a mais, como o nome do representante ao lado do identificador,
-é contada como erro. Por isso, a acurácia medida é um limite inferior da
-acurácia que um avaliador humano atribuiria. Tentativas que esgotam as
-três chamadas sem executar contam como erro.
+é contada como erro. Tentativas que esgotam as três chamadas sem executar
+também contam como erro.
 
 % -----------------------------------------------------------------------------
 \section{Análise estatística}
@@ -532,7 +548,7 @@ A análise, implementada em \arq{scripts/analyze_results.py}, calcula:
         semântica): o teste binomial bilateral sobre os pares discordantes,
         isto é, as perguntas acertadas em uma condição e erradas na outra;
   \item o \textbf{teste de postos sinalizados de Wilcoxon} pareado sobre a
-        latência do modelo, para os mesmos três pares;
+        latência da requisição, para os mesmos três pares;
   \item o \textbf{ajuste de Holm} dos valores-p dentro de cada família de
         três comparações.
 \end{alineas}
@@ -553,7 +569,7 @@ simples. Os resultados apresentam o valor-p bruto e o ajustado lado a lado;
 a significância é decidida pelo ajustado. O mesmo ajuste é aplicado aos
 testes de latência.
 
-A latência do modelo é o tempo de parede entre o envio da requisição e o
+A latência da requisição é o tempo de parede entre o envio da requisição e o
 recebimento da resposta, medido pelo cliente. Ela inclui as esperas de
 retentativa que o cliente faz quando o provedor responde com limite de taxa
 excedido (HTTP 429) ou erro temporário. O provedor limita o número de
@@ -581,7 +597,8 @@ cada uma com data, motivação e arquivo bruto preservado
     D-001 & Usar a base comercial; excluir a financeira & Autorização
       específica para a primeira; privacidade na segunda \\ \hline
     D-002 & Pareamento, contrabalanceamento e uma repetição na coleta final
-      & Temperatura zero torna repetições pouco informativas \\ \hline
+      & Comparar as condições sobre as mesmas perguntas e controlar efeitos
+      de ordem \\ \hline
     D-003 & Nenhum valor de linha enviado ao provedor & Privacidade \\ \hline
     D-004 & Esquema sem \arq{REFERENCES} & Preservar as referências órfãs
       da base real \\ \hline

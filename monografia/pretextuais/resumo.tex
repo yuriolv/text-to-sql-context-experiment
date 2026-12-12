@@ -32,14 +32,16 @@
   \textit{gpt-oss-120b}, a acurácia passa de 62,5\% para 70,0\% e para
   82,5\%, sem diferença significativa após o ajuste (menor \textit{p}
   ajustado de 0,064). O catálogo não difere da condição técnica em nenhum
-  dos modelos. Os erros corrigidos apenas pela camada semântica envolvem o
-  tratamento de referências órfãs e a devolução de colunas não pedidas, e
-  a latência mediana da condição semântica, medida na camada gratuita do
-  provedor, é cerca de 5 vezes a da técnica. Conclui-se que o que aumenta a correção são as regras sobre
-  como a base deve ser consultada, e não as descrições de colunas; que um
-  arquivo de texto anexado ao \textit{prompt} reproduz o padrão relatado
-  pela indústria com plataformas proprietárias, sem custo de licença; e
-  que esse contexto atua como instrução, e não como garantia.
+  dos modelos. Os erros corrigidos principalmente pela camada semântica
+  envolvem o tratamento de referências órfãs e a devolução de colunas não
+  pedidas, e a latência mediana da requisição na condição semântica,
+  medida na camada gratuita do provedor, é cerca de 5 vezes a da técnica.
+  Conclui-se que o ganho de correção vem das regras sobre como a base deve
+  ser consultada, e não das descrições de colunas; que um arquivo de texto
+  anexado ao \textit{prompt} reproduz o padrão relatado pela indústria com
+  plataformas proprietárias, sem custos de licenciamento e de acesso ao
+  serviço de inferência; e que esse contexto atua como instrução, e não
+  como garantia.
 
   \vspace{\onelineskip}
   \noindent\textbf{Palavras-chave}: text-to-SQL; modelos de linguagem;

@@ -1,8 +1,9 @@
 % =============================================================================
-% 1 INTRODUÇÃO — primeira versão (18/11/2026), escrita com a skill
-% estruturacao-introducao-logica: abre com a conclusão principal; problema,
-% razão para esperar o efeito, lacuna e justificativa num argumento
-% contínuo que leva ao objetivo; objetivos e organização como subseções.
+% 1 INTRODUÇÃO — versão final (12/12/2026), com as correções do orientador:
+% abre pelo contexto (agentes e text-to-SQL); problema, razão para esperar o
+% efeito, lacuna, questão e hipóteses; parágrafo de como o problema foi
+% investigado; principal resultado depois da questão; objetivos e
+% organização como subseções.
 % Guia UECE p. 64: seção numerada, alinhada à esquerda.
 % Fontes: docs/briefing.md §1, §6; docs/decisions.md (D-001, D-004, D-008);
 % artifacts/reports/results_final_*-tiers.md (números da abertura);
@@ -10,17 +11,6 @@
 % =============================================================================
 \chapter{Introdução}
 \label{cap:introducao}
-
-Este trabalho mostra que, em um agente que traduz perguntas em português
-para consultas SQL, acrescentar ao esquema do banco regras semânticas
-explícitas aumenta a proporção de consultas corretas, enquanto descrições
-de coluna, sozinhas, não produzem diferença significativa. No modelo
-\arq{qwen3.8-27b}, a acurácia passou de 60,0\% com as descrições de
-catálogo para 87,5\% com a camada semântica, diferença significativa após
-o ajuste para comparações múltiplas. No \arq{gpt-oss-120b}, passou de
-70,0\% para 82,5\%, na mesma direção, sem atingir significância. O ganho
-concentra-se em erros que dependem de regras sobre como consultar a base,
-e não do significado das colunas.
 
 Agentes baseados em modelos de linguagem de grande escala
 (\textit{large language models}, LLMs) passaram a ser usados para
@@ -72,9 +62,9 @@ efeito vem do conteúdo do contexto ou da plataforma. Estudos acadêmicos
 recentes mediram, com modelos proprietários, o ganho de descrições do
 esquema \cite{bouattour2026prompting} ou de um documento semântico único
 \cite{rumiantsau2026semantic}, sem separar as descrições das regras de
-consulta. E os \textit{benchmarks} acadêmicos de \textit{text-to-SQL} usam
-bases públicas, em inglês, organizadas para avaliação
-\cite{yu2018spider,li2023bird}, e não a base operacional de uma empresa,
+consulta. E os \textit{benchmarks} acadêmicos de \textit{text-to-SQL} mais
+usados, como o Spider e o BIRD, avaliam modelos sobre bases públicas, em
+inglês, organizadas para avaliação \cite{yu2018spider,li2023bird}, e não a base operacional de uma empresa,
 com convenções próprias e referências órfãs como as do exemplo acima.
 
 Permanece em aberto, portanto, se o efeito da camada semântica se mantém
@@ -96,26 +86,52 @@ proporção de consultas corretas? Para cada par de condições, a hipótese
 nula é a de que não há diferença de acurácia; a hipótese alternativa é
 bilateral, de modo que o estudo pode detectar tanto melhora quanto piora.
 
+Para investigar a questão, foi conduzido um experimento controlado sobre
+uma base comercial real descaracterizada, com 11 tabelas em PostgreSQL e
+um banco de 40 perguntas em português, cada uma com uma consulta de
+referência. Cada pergunta foi respondida por um agente simples, que faz
+uma única chamada ao modelo, em três condições aditivas de contexto: a
+descrição técnica das tabelas; essa descrição acrescida de descrições de
+catálogo; e o catálogo acrescido de um arquivo de regras semânticas. Foram
+usados dois modelos de pesos abertos de famílias distintas. Uma resposta
+foi considerada correta quando o resultado da consulta gerada coincidiu
+com o da consulta de referência; as condições foram comparadas pelo
+teste de McNemar exato, com ajuste de Holm, e os erros foram classificados
+pelo tipo de informação que faltava ao modelo.
+
+Os resultados mostram que acrescentar ao esquema regras semânticas
+explícitas aumentou a proporção de consultas corretas, enquanto as
+descrições de coluna, sozinhas, não produziram diferença significativa.
+No modelo \arq{qwen3.8-27b}, a acurácia passou de 60,0\% com as
+descrições de catálogo para 87,5\% com a camada semântica, diferença
+significativa após o ajuste para comparações múltiplas. No
+\arq{gpt-oss-120b}, passou de 70,0\% para 82,5\%, na mesma direção, sem
+atingir significância. O ganho se concentrou em erros que dependem de
+regras sobre como consultar a base, e não do significado das colunas.
+
 \section{Objetivos}
 \label{sec:objetivos}
 
 \subsection{Objetivo geral}
 
-Avaliar o efeito do nível de representação semântica do esquema (técnico,
-catálogo e camada semântica) na correção das consultas SQL geradas e
-executadas por agentes baseados em modelos de linguagem.
+Avaliar experimentalmente o efeito de três condições de contexto do
+esquema, a descrição técnica, a descrição técnica acrescida de
+descrições de catálogo e esta acrescida de uma camada semântica, na
+correção das consultas SQL geradas e executadas por agentes baseados em
+modelos de linguagem.
 
 \subsection{Objetivos específicos}
 
 \begin{alineas}
   \item construir um protocolo experimental pareado, contrabalanceado e
         reprodutível sobre uma base comercial real descaracterizada, com
-        ferramentas abertas e sem custo financeiro;
+        ferramentas abertas e sem custos de licenciamento e de acesso ao
+        serviço de inferência;
   \item comparar a acurácia do agente nas três condições de contexto, em
         dois modelos de pesos abertos de famílias distintas, com testes
         pareados e ajuste para comparações múltiplas;
-  \item classificar os erros das consultas geradas e identificar qual
-        nível de contexto resolve cada classe de erro;
+  \item classificar os erros das consultas geradas e identificar quais
+        classes de erro são mitigadas pelos diferentes níveis de contexto;
   \item medir o custo do contexto adicional em latência;
   \item relacionar o contexto semântico usado às camadas semânticas
         industriais e ao resultado relatado pela comunidade Databricks.

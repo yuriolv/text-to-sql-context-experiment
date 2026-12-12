@@ -21,8 +21,12 @@ Run pdflatex $latex
 # Passada extra só quando o log pede (referências cruzadas ou backref mudaram).
 if (Select-String -Path build/main.log -Pattern 'Rerun to get|has changed' -Quiet) { Run pdflatex $latex }
 
+# Cópia com o nome de entrega.
+$final = 'build/TCC_Yuri_Magalhaes_versao_final.pdf'
+Copy-Item build/main.pdf $final -Force
+
 $log = Get-Content build/main.log -Raw
 $pages = [regex]::Match($log, 'Output written on[\s\S]{0,300}?\((\d+) pages').Groups[1].Value
 $undef = [regex]::Matches($log, "(Reference|Citation) `[^']+' on page \d+ undefined").Count
 $warn  = [regex]::Matches($log, '(?m)^(LaTeX|Package \w+) Warning').Count
-"PDF: build/main.pdf | paginas: $pages | avisos: $warn | referencias indefinidas: $undef"
+"PDF: $final | paginas: $pages | avisos: $warn | referencias indefinidas: $undef"

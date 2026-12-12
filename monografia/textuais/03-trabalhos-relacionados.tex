@@ -133,8 +133,8 @@ comerciais, em que o conteúdo do contexto e a plataforma não se separam.
 Os estudos de grafo de conhecimento e de camada semântica compilada
 mudam a forma de consultar, e não só o contexto. E o documento semântico
 único não separa as descrições das regras. Nenhum deles usa modelos de
-pesos abertos para isolar, em níveis aditivos, a contribuição do catálogo
-e a das regras.
+pesos abertos para comparar, em níveis aditivos, a contribuição do
+catálogo e a das regras.
 
 % -----------------------------------------------------------------------------
 \section{Governança de dados para agentes}
@@ -165,7 +165,11 @@ cada relacionamento, em vez de deixar essa definição ao modelo.
 
 O \autoref{qua:relacionados} resume os trabalhos mais próximos segundo
 quatro critérios do desenho deste trabalho: a base, a variação de
-contexto, os modelos e a dependência de plataforma proprietária.
+contexto, os modelos com o serviço que os executa e a dependência de uma
+plataforma proprietária de dados. Os dois últimos critérios são
+distintos: um estudo pode usar um modelo proprietário, acessado pela API
+do fornecedor, sem depender de plataforma de dados proprietária, e o
+inverso também ocorre.
 
 \begin{quadro}[htb]
   \centering
@@ -175,27 +179,30 @@ contexto, os modelos e a dependência de plataforma proprietária.
   \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.9cm}|*{4}{>{\raggedright\arraybackslash}X|}}
     \hline
     \textbf{Trabalho} & \textbf{Base de dados} & \textbf{Variação de
-      contexto} & \textbf{Modelos} & \textbf{Plataforma} \\ \hline
+      contexto} & \textbf{Modelos e inferência} & \textbf{Plataforma de
+      dados proprietária} \\ \hline
     \citeonline{li2023bird} & 95 bancos públicos, dados reais, em inglês
-      & evidência por pergunta, com e sem & abertos e proprietários &
-      nenhuma \\ \hline
+      & evidência por pergunta, com e sem & abertos e proprietários; os
+      proprietários, via API do fornecedor & não \\ \hline
     \citeonline{bouattour2026prompting} & telemetria da Intel, 25 tabelas
-      & descrições, exemplos e validação, em ablação & GPT-4.1
-      (proprietário) & nenhuma \\ \hline
+      & descrições, exemplos e validação, em ablação & GPT-4.1,
+      proprietário, via API do fornecedor & não \\ \hline
     \citeonline{rumiantsau2026semantic} & base de exemplo de varejo &
       esquema com e sem documento semântico único & três modelos
-      proprietários & nenhuma \\ \hline
+      proprietários, via API dos fornecedores & não \\ \hline
     \citeonline{sequeda2023benchmark} & esquema de seguros & SQL direto
-      ou consulta a grafo de conhecimento & GPT-4 (proprietário) & grafo
-      de conhecimento \\ \hline
+      ou consulta a grafo de conhecimento & GPT-4, proprietário, via API
+      do fornecedor & não; a consulta passa por um grafo de conhecimento
+      \\ \hline
     \citeonline{databricks2026genie} & base de exemplo da plataforma &
       camadas cumulativas: tabelas, descrições, \textit{metric views},
-      exemplos, instruções & não informado & proprietária \\ \hline
+      exemplos, instruções & não informado; agente da própria plataforma
+      & sim \\ \hline
     Este trabalho & base comercial real descaracterizada, 11 tabelas, em
       português, com referências órfãs & três níveis aditivos: técnico,
       catálogo, semântico & dois modelos de pesos abertos de famílias
-      distintas & nenhuma: arquivos de texto, PostgreSQL e API gratuita
-      \\ \hline
+      distintas, via API gratuita de terceiros & não: arquivos de texto e
+      PostgreSQL \\ \hline
   \end{tabularx}
   \fonte{Elaborado pelo autor a partir dos trabalhos citados. Linha deste
     trabalho: \arq{docs/briefing.md} e \arq{docs/decisions.md} (D-001,
@@ -205,8 +212,9 @@ contexto, os modelos e a dependência de plataforma proprietária.
 Nenhum dos trabalhos responde, ao mesmo tempo, se o efeito da camada
 semântica aparece quando ela é apenas texto enviado ao modelo, sobre uma
 base comercial real, com modelos de pesos abertos, e qual parte do
-contexto o produz. Os \textit{benchmarks} medem modelos sobre bases
-públicas; as ablações de contexto separam descrições, exemplos e formatos,
+contexto o produz. Os \textit{benchmarks} medem o desempenho de modelos e
+sistemas, sobre bases públicas ou, como no BEAVER, privadas, mas não
+variam o tipo de contexto; as ablações de contexto separam descrições, exemplos e formatos,
 mas não descrições e regras; os estudos de camada semântica usam modelos
 proprietários, um documento único ou uma forma de consulta diferente; e o
 relato com níveis cumulativos vem de uma plataforma proprietária. Este

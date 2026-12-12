@@ -24,8 +24,8 @@ nenhum dos dois modelos. Terceiro, o ganho da camada semântica vem de
 classes de erro específicas, que dependem de regras sobre como consultar a
 base e não do significado das colunas. Quarto, o padrão relatado pela
 indústria com plataformas proprietárias reaparece com modelos de pesos
-abertos e um contexto mantido em um arquivo de texto, sem custo
-financeiro. As seções seguintes demonstram cada uma dessas conclusões e
+abertos e um contexto mantido em um arquivo de texto, sem custos de
+licenciamento e de acesso ao serviço de inferência. As seções seguintes demonstram cada uma dessas conclusões e
 os limites dentro dos quais elas valem.
 
 % -----------------------------------------------------------------------------
@@ -52,19 +52,28 @@ em sua quase totalidade, consultas que executam e devolvem outro resultado,
 o que permite analisá-las pelo SQL gerado.
 
 A principal ameaça à validade interna é que o contexto semântico foi
-reescrito depois de observar erros (decisões D-005 e D-006). Dois fatos
-limitam esse risco. As duas decisões seguiram critérios estruturais, e não
-o desempenho de perguntas individuais (\autoref{sec:trajetoria}). Além
-disso, depois da D-006, nem o contexto semântico nem o banco de perguntas
-foram alterados: as três coletas completas seguintes, incluindo a réplica no
-\arq{qwen3.8-27b} e as duas coletas com três condições, usaram os mesmos
-arquivos, e o efeito se repetiu em todas. O contexto de catálogo, criado
-na D-008, também foi escrito depois dessas observações, o que, se tiver
-algum efeito, favorece o catálogo e não a camada semântica. O risco
-remanescente é que o mesmo autor escreveu as perguntas, as consultas de
-referência e os contextos, o que pode aproximar o vocabulário das
-regras ao das perguntas; um banco de perguntas escrito por terceiros
-depois do congelamento do contexto afastaria essa possibilidade.
+refinado depois de observar os erros cometidos nas mesmas perguntas
+usadas na avaliação (decisão D-005), e que as consultas de referência de
+três dessas perguntas foram padronizadas depois de uma coleta (D-006).
+Não houve um conjunto de perguntas reservado, nunca visto durante a
+elaboração do contexto. Assim, parte do ganho medido pode refletir o
+ajuste das regras a este banco de perguntas específico, e o efeito
+observado pode ser maior do que o de um contexto escrito sem conhecer os
+erros. Dois fatos reduzem esse risco, sem eliminá-lo. As duas decisões
+seguiram critérios estruturais, e não o desempenho de perguntas
+individuais (\autoref{sec:trajetoria}). E, depois da D-006, nem o
+contexto semântico nem o banco de perguntas foram alterados: as três
+coletas completas seguintes, incluindo a réplica no \arq{qwen3.8-27b} e
+as duas coletas com três condições, usaram os mesmos arquivos. Essas
+coletas mostram que o resultado é estável, mas, por usarem as mesmas
+perguntas, não constituem uma validação independente. O contexto de
+catálogo, criado na D-008, também foi escrito depois dessas observações,
+o que, se tiver algum efeito, favorece o catálogo e não a camada
+semântica. Soma-se a isso que o mesmo autor escreveu as perguntas, as
+consultas de referência e os contextos, o que pode aproximar o
+vocabulário das regras ao das perguntas. Só um banco de perguntas novo,
+escrito por terceiros depois do congelamento do contexto, afastaria
+essas possibilidades.
 
 A geração com temperatura zero, sem semente fixa, não é estritamente
 determinística em serviços de inferência \cite{atil2025nondeterminism},
@@ -86,15 +95,17 @@ do pedido'' para que o modelo deixe de somar as quantidades dos itens.
 Essa é a informação que catálogos de dados corporativos já mantêm, sob a
 forma de comentários de tabela e coluna.
 
-As classes B e C dependem de regras sobre como consultar a base, e só a
-camada semântica as resolve. A classe B depende de saber que a base tem
+As classes B e C dependem de regras sobre como consultar a base e são
+resolvidas sobretudo pela camada semântica. A classe B depende de saber que a base tem
 referências órfãs e qual das duas formulações a pergunta pede; a classe C
 depende de uma convenção sobre o formato da resposta. Das oito perguntas
 distintas dessas classes com erro no \arq{gpt-oss-120b}, o catálogo
 acertou uma e a condição semântica, seis; no \arq{qwen3.8-27b}, o
 catálogo não acertou nenhuma e a condição semântica acertou sete
-(\autoref{tab:classes}). Nenhuma dessas informações cabe na descrição de
-uma coluna.
+(\autoref{tab:classes}). O único acerto do catálogo nessas classes, uma
+pergunta da classe B no \arq{gpt-oss-120b}, mostra que o modelo pode
+chegar à formulação certa sem a regra, mas não de forma sistemática.
+Nenhuma dessas informações cabe na descrição de uma coluna.
 
 Essa distinção explica a forma dos resultados. O ganho do catálogo é
 pequeno porque a classe A tem poucas perguntas no banco, e o ganho da
@@ -123,7 +134,7 @@ medido com três modelos proprietários, de 17 a 23 pontos percentuais
 \cite{rumiantsau2026semantic}, na mesma direção do ganho total da
 condição semântica observado aqui.
 
-A conclusão não depende do critério de correção conservador. É verdade
+A conclusão não depende do critério de correção estrito. É verdade
 que o avaliador conta como erro as consultas com colunas a mais
 (\autoref{sec:avaliacao}), e que isso pesa sobre a classe C, cometida
 sobretudo nas condições técnica e de catálogo. Os erros da classe B,
@@ -197,10 +208,12 @@ banco atual. O ponto de partida diferente entre os estudos não pode ser
 explicado com os dados disponíveis.
 
 A novidade, em relação ao benchmark, é mostrar que o padrão não depende da
-plataforma: ele reaparece com dois modelos de pesos abertos, uma base real
-descaracterizada, testes pareados com correção para comparações
-múltiplas e um contexto semântico mantido em um arquivo de texto, sem
-custo financeiro.
+plataforma: a mesma ordem de acurácias reaparece com dois modelos de pesos
+abertos, uma base real descaracterizada e um contexto semântico mantido
+em um arquivo de texto, sem custos de licenciamento e de acesso ao
+serviço de inferência. Com testes pareados e correção para comparações
+múltiplas, o ganho da camada semântica é significativo no
+\arq{qwen3.8-27b} e não significativo no \arq{gpt-oss-120b}.
 
 % -----------------------------------------------------------------------------
 \section{Posicionamento frente às camadas semânticas industriais}
@@ -263,11 +276,14 @@ escrevendo SQL diretamente e o modelo consultando uma camada semântica ou
 um grafo de conhecimento sobre a mesma base relataram acurácia maior no
 segundo caso \cite{sequeda2023benchmark,ganz2026benchmark}.
 
-Quando o agente gera SQL a partir das definições dessas ferramentas, elas
-chegam ao modelo como texto no prompt, exatamente como aqui. O que muda
-entre um arquivo de texto, um catálogo e um repositório de modelos
-semânticos é onde o metadado é mantido e quem o mantém, e não a forma como
-o modelo o recebe. Os blocos comuns às ferramentas e a este contexto
+A abordagem deste trabalho, portanto, não reproduz a forma como as
+ferramentas industriais fornecem contexto ao modelo. Nelas, as definições
+ficam em um modelo estruturado, consultado por uma API, e um compilador
+gera o SQL; quando um agente usa essas definições, a integração pode
+selecionar, formatar e validar o que o modelo recebe. Aqui, o contexto
+inteiro é um texto fixo anexado ao prompt, e o modelo escreve o SQL. O
+que as duas formas compartilham é o conteúdo. Os blocos comuns às
+ferramentas e a este contexto
 definem o que uma camada semântica para esse tipo de agente precisa
 carregar: definições por campo em linguagem de negócio, o grão de cada
 tabela, a coluna de data de cada métrica, os relacionamentos com o
@@ -285,11 +301,11 @@ tentativa, sem ferramentas, exemplos ou recuperação de contexto, e a base
 pertence a um único domínio comercial, com perguntas em português.
 
 % -----------------------------------------------------------------------------
-\section{O efeito nos dois modelos}
+\section{O ganho nos dois modelos}
 \label{sec:modelo-menor}
 
-O efeito da camada semântica não depende do modelo maior: ele aparece nos
-dois modelos e é mais forte no menor. Da condição técnica para a
+A camada semântica aumentou a acurácia nos dois modelos, mas o efeito só
+se estabelece estatisticamente no \arq{qwen3.8-27b}. Da condição técnica para a
 semântica, a acurácia subiu 30,0 pontos percentuais no
 \arq{qwen3.8-27b} e 20,0 pontos no \arq{gpt-oss-120b}; do catálogo para a
 semântica, 27,5 e 12,5 pontos. No \arq{qwen3.8-27b}, todos os pares
@@ -313,9 +329,9 @@ O estudo não permite atribuir a diferença entre os modelos ao tamanho. Os
 dois modelos diferem em família, dados de treinamento e arquitetura, além
 do número de parâmetros, e a diferença de duas perguntas na condição
 semântica está dentro da variabilidade esperada com 40 perguntas. O que se
-estabelece é que o efeito se repete em dois modelos abertos de famílias
-diferentes; modelos proprietários e modelos muito menores não foram
-testados.
+estabelece é um efeito significativo em um modelo e um ganho na mesma
+direção, não significativo, em outro modelo aberto de família diferente;
+modelos proprietários e modelos muito menores não foram testados.
 
 % -----------------------------------------------------------------------------
 \section{O que garante o uso do contexto}
@@ -381,21 +397,24 @@ consulta e deve ser comparado, em uma aplicação, ao custo das respostas
 erradas que ele evita.
 
 % -----------------------------------------------------------------------------
-\section{A qualidade do contexto determina o efeito}
+\section{A especificação do contexto e da avaliação afeta o efeito medido}
 \label{sec:design-importa}
 
-O efeito de uma camada semântica depende da qualidade com que ela é
-especificada e da consistência das consultas de referência. Com o mesmo
-modelo, a mesma base e as mesmas perguntas, a diferença entre as condições
-técnica e semântica foi de duas perguntas contra a semântica na primeira
+O efeito medido de uma camada semântica depende de como ela é
+especificada e de como a avaliação é construída. Com o mesmo modelo, a
+mesma base e as mesmas perguntas, a diferença entre as condições técnica
+e semântica foi de duas perguntas contra a semântica na primeira
 execução, cinco a favor após a D-005 e nove a favor, sem nenhuma perda,
 após a D-006 (\autoref{sec:historico}).
 
-Dois fatores produziram essa mudança. O primeiro é o conteúdo do contexto:
-um sinônimo genérico, como o da Q008, induz erros que o esquema sozinho
-não induz. O segundo é a consistência do banco de perguntas: enquanto
-perguntas com a mesma forma linguística tinham consultas de referência
-construídas de formas diferentes, nenhuma regra poderia acertar todas.
+Entre essas execuções mudaram, ao mesmo tempo, o contexto semântico, o
+avaliador e as consultas de referência, e o desenho não permite separar
+a contribuição de cada mudança. Dois mecanismos, porém, são visíveis nos
+dados. O primeiro está no conteúdo do contexto: um sinônimo genérico,
+como o da Q008, induz erros que o esquema sozinho não induz. O segundo
+está na consistência do banco de perguntas: enquanto perguntas com a
+mesma forma linguística tinham consultas de referência construídas de
+formas diferentes, nenhuma regra poderia acertar todas.
 
 Um resultado nulo ou negativo em uma comparação de contextos não indica,
 portanto, que o contexto mais rico é inútil: pode indicar um contexto mal
